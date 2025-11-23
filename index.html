@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tug'ilgan Kun Tabrik!</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+        cursor: crosshair;
+        overflow: hidden;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        touch-action: manipulation;
+      }
+
+      canvas {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 1;
+        width: 100%;
+        height: 100%;
+      }
+
+      .container {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        color: white;
+        padding: 5vw;
+        max-width: 1200px;
+        width: 90%;
+      }
+
+      h1 {
+        font-size: clamp(2.5rem, 8vw, 5rem);
+        font-weight: 900;
+        margin-bottom: 2vh;
+        text-shadow: 0 0 15px rgba(255, 255, 255, 0.7);
+        background: linear-gradient(45deg, #ff6b6b, #ffd93d, #6bcf7f, #4d96ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        animation: glow 2s ease-in-out infinite alternate;
+        line-height: 1.2;
+        word-wrap: break-word;
+        hyphens: auto;
+      }
+
+      .message {
+        font-size: clamp(1rem, 4vw, 1.8rem);
+        margin-bottom: 3vh;
+        text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        color: #fff;
+        line-height: 1.4;
+      }
+
+      .cake {
+        font-size: clamp(3rem, 15vw, 6rem);
+        margin: 2vh 0;
+        animation: bounce 2s infinite;
+        filter: drop-shadow(0 0 10px gold);
+        display: inline-block;
+      }
+
+      .instructions {
+        margin-top: 3vh;
+        font-size: clamp(0.8rem, 3vw, 1.2rem);
+        opacity: 0.8;
+        line-height: 1.4;
+      }
+
+      .responsive-controls {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 3;
+        display: flex;
+        gap: 10px;
+      }
+
+      .control-btn {
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        color: white;
+        padding: 10px 15px;
+        border-radius: 20px;
+        cursor: pointer;
+        backdrop-filter: blur(10px);
+        font-size: 14px;
+        transition: all 0.3s ease;
+      }
+
+      .control-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: scale(1.05);
+      }
+
+      /* Mobile-specific optimizations */
+      @media (max-width: 768px) {
+        .container {
+          padding: 20px;
+        }
+
+        h1 {
+          margin-bottom: 15px;
+        }
+
+        .message {
+          margin-bottom: 20px;
+        }
+
+        .responsive-controls {
+          bottom: 10px;
+          right: 10px;
+          flex-direction: column;
+        }
+
+        .control-btn {
+          padding: 8px 12px;
+          font-size: 12px;
+        }
+      }
+
+      /* Very small screens */
+      @media (max-width: 480px) {
+        .container {
+          padding: 15px;
+        }
+
+        h1 {
+          font-size: 2rem;
+        }
+
+        .message {
+          font-size: 1.1rem;
+        }
+
+        .cake {
+          font-size: 3rem;
+          margin: 15px 0;
+        }
+
+        .instructions {
+          font-size: 0.9rem;
+        }
+      }
+
+      /* Tablet optimizations */
+      @media (min-width: 769px) and (max-width: 1024px) {
+        .container {
+          padding: 40px;
+        }
+
+        h1 {
+          font-size: 4rem;
+        }
+
+        .message {
+          font-size: 1.6rem;
+        }
+      }
+
+      /* Landscape mode for mobile */
+      @media (max-height: 500px) and (orientation: landscape) {
+        .container {
+          padding: 10px;
+          transform: scale(0.8);
+        }
+
+        h1 {
+          margin-bottom: 5px;
+        }
+
+        .message {
+          margin-bottom: 10px;
+        }
+
+        .cake {
+          margin: 5px 0;
+        }
+      }
+
+      /* High DPI screens */
+      @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+        canvas {
+          image-rendering: -webkit-optimize-contrast;
+          image-rendering: crisp-edges;
+        }
+      }
+
+      /* Reduced motion for accessibility */
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      @keyframes glow {
+        from {
+          text-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+        }
+        to {
+          text-shadow: 0 0 20px rgba(255, 255, 255, 0.9),
+            0 0 30px rgba(255, 215, 0, 0.6);
+        }
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-20px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="birthday"></canvas>
+
+    <div class="container">
+      <h1>TUG'ILGAN KUNINGIZ BILAN!</h1>
+      <div class="message">
+        Sizga baxt, omad va sog'lik tilayman! Yangi yilingiz baraka topsin!
+      </div>
+      <div class="cake">🎂</div>
+      <div class="instructions">
+        Ekranning istalgan joyini bosing yoki teging salyutlarni ko'ring
+      </div>
+    </div>
+
+    <div class="responsive-controls">
+      <button class="control-btn" onclick="increaseFireworks()">
+        Ko'proq Salyut
+      </button>
+      <button class="control-btn" onclick="changeBackground()">
+        Fonni O'zgartirish
+      </button>
+    </div>
+
+    <script>
+      // Helper functions
+      const PI2 = Math.PI * 2;
+      const random = (min, max) => (Math.random() * (max - min + 1) + min) | 0;
+      const timestamp = () => new Date().getTime();
+
+      // Container
+      class Birthday {
+        constructor() {
+          this.resize();
+          this.fireworks = [];
+          this.counter = 0;
+          this.particles = [];
+          this.autoFireworks = true;
+          this.fireworkIntensity = 1;
+        }
+
+        resize() {
+          const canvas = document.getElementById("birthday");
+          this.width = canvas.width = window.innerWidth;
+          this.height = canvas.height = window.innerHeight;
+
+          let center = (this.width / 2) | 0;
+          this.spawnA = (center - center / 4) | 0;
+          this.spawnB = (center + center / 4) | 0;
+
+          this.spawnC = this.height * 0.1;
+          this.spawnD = this.height * 0.5;
+
+          // Adjust firework parameters based on screen size
+          if (this.width < 768) {
+            this.fireworkIntensity = 0.7;
+          } else {
+            this.fireworkIntensity = 1;
+          }
+        }
+
+        onClick(evt) {
+          let x, y;
+
+          if (evt.type.includes("touch")) {
+            x = evt.touches[0].pageX;
+            y = evt.touches[0].pageY;
+            // Prevent default to avoid scrolling
+            evt.preventDefault();
+          } else {
+            x = evt.clientX;
+            y = evt.clientY;
+          }
+
+          // Create fireworks based on intensity
+          let count = random(
+            3 * this.fireworkIntensity,
+            6 * this.fireworkIntensity
+          );
+          for (let i = 0; i < count; i++) {
+            const spread = this.width < 480 ? 30 : 50;
+            this.fireworks.push(
+              new Firework(
+                random(this.spawnA, this.spawnB),
+                this.height,
+                x + random(-spread, spread),
+                y + random(-spread, spread),
+                random(0, 360),
+                random(
+                  30 * this.fireworkIntensity,
+                  100 * this.fireworkIntensity
+                )
+              )
+            );
+          }
+
+          this.counter = -1;
+        }
+
+        update(delta) {
+          const canvas = document.getElementById("birthday");
+          const ctx = canvas.getContext("2d");
+
+          // Clear with a fading effect
+          ctx.globalCompositeOperation = "source-over";
+          ctx.fillStyle = `rgba(15, 12, 41, ${0.1})`;
+          ctx.fillRect(0, 0, this.width, this.height);
+
+          ctx.globalCompositeOperation = "lighter";
+
+          // Update fireworks
+          for (let firework of this.fireworks) {
+            firework.update(delta, ctx, this);
+          }
+
+          // Update particles
+          for (let i = this.particles.length - 1; i >= 0; i--) {
+            this.particles[i].update(delta, ctx);
+            if (this.particles[i].dead) {
+              this.particles.splice(i, 1);
+            }
+          }
+
+          // Auto-create fireworks
+          if (this.autoFireworks) {
+            this.counter += delta * 9 * this.fireworkIntensity;
+            if (this.counter >= 1) {
+              const spawnCount = this.width < 480 ? 1 : 2;
+              for (let i = 0; i < spawnCount; i++) {
+                this.fireworks.push(
+                  new Firework(
+                    random(this.spawnA, this.spawnB),
+                    this.height,
+                    random(100, this.width - 100),
+                    random(this.spawnC, this.spawnD),
+                    random(0, 360),
+                    random(
+                      30 * this.fireworkIntensity,
+                      110 * this.fireworkIntensity
+                    )
+                  )
+                );
+              }
+              this.counter = 0;
+            }
+          }
+
+          // Remove dead fireworks
+          if (this.fireworks.length > 500) {
+            this.fireworks = this.fireworks.filter(
+              (firework) => !firework.dead
+            );
+          }
+        }
+
+        createParticles(x, y, color, count) {
+          for (let i = 0; i < count * this.fireworkIntensity; i++) {
+            this.particles.push(new Particle(x, y, color));
+          }
+        }
+
+        increaseIntensity() {
+          this.fireworkIntensity = Math.min(2, this.fireworkIntensity + 0.3);
+        }
+      }
+
+      class Firework {
+        constructor(x, y, targetX, targetY, shade, offsprings) {
+          this.dead = false;
+          this.offsprings = offsprings;
+          this.madeChilds = false;
+
+          this.x = x;
+          this.y = y;
+          this.targetX = targetX;
+          this.targetY = targetY;
+
+          this.shade = shade;
+          this.history = [];
+          this.speed = 0.15;
+          this.trailLength = 15;
+        }
+
+        update(delta, ctx, birthday) {
+          if (this.dead) return;
+
+          let xDiff = this.targetX - this.x;
+          let yDiff = this.targetY - this.y;
+
+          if (Math.abs(xDiff) > 3 || Math.abs(yDiff) > 3) {
+            // Still moving
+            this.x += xDiff * this.speed * delta * 60;
+            this.y += yDiff * this.speed * delta * 60;
+
+            this.history.push({
+              x: this.x,
+              y: this.y,
+            });
+
+            if (this.history.length > this.trailLength) this.history.shift();
+          } else {
+            // Reached target - explode
+            if (this.offsprings && !this.madeChilds) {
+              let babies = Math.min(50, this.offsprings);
+              for (let i = 0; i < babies; i++) {
+                let angle = (PI2 * i) / babies;
+                let targetX = (this.x + this.offsprings * Math.cos(angle)) | 0;
+                let targetY = (this.y + this.offsprings * Math.sin(angle)) | 0;
+
+                birthday.fireworks.push(
+                  new Firework(this.x, this.y, targetX, targetY, this.shade, 0)
+                );
+              }
+
+              // Create additional sparkle particles
+              birthday.createParticles(
+                this.x,
+                this.y,
+                `hsl(${this.shade}, 100%, 50%)`,
+                20
+              );
+            }
+            this.madeChilds = true;
+            this.history.shift();
+          }
+
+          if (this.history.length === 0) {
+            this.dead = true;
+          } else if (this.offsprings) {
+            // Draw explosion
+            for (let i = 0; this.history.length > i; i++) {
+              let point = this.history[i];
+              let size = (i / this.history.length) * 3;
+
+              ctx.beginPath();
+              ctx.fillStyle = `hsl(${this.shade}, 100%, ${70 - i * 3}%)`;
+              ctx.arc(point.x, point.y, size, 0, PI2, false);
+              ctx.fill();
+
+              // Add glow
+              ctx.beginPath();
+              ctx.arc(point.x, point.y, size * 2, 0, PI2, false);
+              ctx.fillStyle = `hsl(${this.shade}, 100%, ${50 - i * 2}%)`;
+              ctx.globalAlpha = 0.3;
+              ctx.fill();
+              ctx.globalAlpha = 1;
+            }
+          } else {
+            // Draw trail
+            ctx.beginPath();
+            ctx.fillStyle = `hsl(${this.shade}, 100%, 70%)`;
+            ctx.arc(this.x, this.y, 2, 0, PI2, false);
+            ctx.fill();
+
+            // Draw glow
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, 5, 0, PI2, false);
+            ctx.fillStyle = `hsl(${this.shade}, 100%, 50%)`;
+            ctx.globalAlpha = 0.5;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        }
+      }
+
+      class Particle {
+        constructor(x, y, color) {
+          this.x = x;
+          this.y = y;
+          this.color = color;
+          this.size = Math.random() * 3 + 1;
+          this.speedX = Math.random() * 6 - 3;
+          this.speedY = Math.random() * 6 - 3;
+          this.life = 1;
+          this.decay = Math.random() * 0.02 + 0.01;
+        }
+
+        update(delta, ctx) {
+          this.x += this.speedX * delta * 60;
+          this.y += this.speedY * delta * 60;
+          this.life -= this.decay * delta * 60;
+
+          if (this.life <= 0) {
+            this.dead = true;
+            return;
+          }
+
+          // Draw particle
+          ctx.beginPath();
+          ctx.fillStyle = this.color;
+          ctx.globalAlpha = this.life;
+          ctx.arc(this.x, this.y, this.size, 0, PI2, false);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      // Global variables
+      let birthday;
+      let then;
+
+      // Initialize
+      function init() {
+        const canvas = document.getElementById("birthday");
+        const ctx = canvas.getContext("2d");
+
+        then = timestamp();
+        birthday = new Birthday();
+
+        // Event listeners
+        window.addEventListener("resize", () => {
+          birthday.resize();
+        });
+
+        document.addEventListener("click", (evt) => {
+          birthday.onClick(evt);
+        });
+
+        document.addEventListener(
+          "touchstart",
+          (evt) => {
+            birthday.onClick(evt);
+          },
+          { passive: false }
+        );
+
+        // Animation loop
+        (function loop() {
+          requestAnimationFrame(loop);
+
+          let now = timestamp();
+          let delta = (now - then) / 1000;
+          then = now;
+
+          birthday.update(delta);
+        })();
+      }
+
+      // Control functions
+      function increaseFireworks() {
+        birthday.increaseIntensity();
+        // Trigger multiple fireworks at center
+        for (let i = 0; i < 5; i++) {
+          birthday.onClick({
+            clientX: window.innerWidth / 2,
+            clientY: window.innerHeight / 2,
+          });
+        }
+      }
+
+      function changeBackground() {
+        const colors = [
+          ["#0f0c29", "#302b63", "#24243e"],
+          ["#1a2a6c", "#b21f1f", "#fdbb2d"],
+          ["#3a1c71", "#d76d77", "#ffaf7b"],
+          ["#00416A", "#E4E5E6", "#FFE000"],
+          ["#1D2B64", "#F8CDDA", "#1D2B64"],
+        ];
+
+        const randomColors = colors[Math.floor(Math.random() * colors.length)];
+        document.body.style.background = `linear-gradient(135deg, ${randomColors[0]}, ${randomColors[1]}, ${randomColors[2]})`;
+      }
+
+      // Start the animation when page loads
+      window.addEventListener("load", init);
+
+      // Handle orientation changes
+      window.addEventListener("orientationchange", () => {
+        setTimeout(() => {
+          birthday.resize();
+        }, 100);
+      });
+    </script>
+  </body>
+</html>
